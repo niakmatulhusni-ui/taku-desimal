@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olimpiade Matematika Kelas 3</title>
+<style>
+  :root{
+    --ring-blue:#0085C7;
+    --ring-yellow:#F4C300;
+    --ring-black:#1a1a1a;
+    --ring-green:#009F3D;
+    --ring-red:#DF0024;
+    --gold:#FFD700;
+    --gold-deep:#E6A817;
+    --silver:#C0C0C0;
+    --bronze:#CD7F32;
+    --sky-top:#7ec8ff;
+    --sky-bottom:#cdeeff;
+    --field:#3fae5a;
+    --field-dark:#2c8a44;
+    --ink:#1f2937;
+    --paper:#ffffff;
+    --ok:#1aa64a;
+    --bad:#e23b3b;
+    --shadow:0 10px 30px rgba(0,0,0,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI","Nunito",system-ui,-apple-system,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 60% at 50% 0%, #fff 0%, transparent 60%),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 38%, var(--field) 38%, var(--field-dark) 100%);
+    min-height:100vh;
+    padding:0 0 40px;
+    overflow-x:hidden;
+  }
+
+  /* ===== Olympic rings header ===== */
+  .rings{
+    display:flex;justify-content:center;align-items:center;
+    gap:0;padding:14px 0 6px;flex-wrap:nowrap;
+  }
+  .ring{
+    width:42px;height:42px;border-radius:50%;
+    border:7px solid;border-color:transparent;
+    margin-left:-14px;
+  }
+  .ring:first-child{margin-left:0}
+  .ring.b{border-color:var(--ring-blue)}
+  .ring.y{border-color:var(--ring-yellow)}
+  .ring.k{border-color:var(--ring-black)}
+  .ring.g{border-color:var(--ring-green)}
+  .ring.r{border-color:var(--ring-red)}
+  @media(max-width:480px){
+    .ring{width:32px;height:32px;border-width:6px;margin-left:-11px}
+  }
+  .title-band{text-align:center;padding:2px 12px 10px}
+  .title-band h1{
+    margin:0;font-size:clamp(1.4rem,4.5vw,2.2rem);
+    font-weight:800;letter-spacing:.5px;color:#fff;
+    text-shadow:0 2px 6px rgba(0,0,0,.35);
+  }
+  .title-band .sub{
+    color:#fff;font-weight:600;font-size:clamp(.8rem,2.5vw,1rem);
+    text-shadow:0 1px 3px rgba(0,0,0,.35);margin-top:2px;
+  }
+
+  /* ===== Torch ===== */
+  .torch-wrap{
+    position:fixed;left:10px;top:8px;z-index:30;pointer-events:none;
+    width:46px;height:90px;
+  }
+  .torch-handle{
+    position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    width:16px;height:46px;border-radius:6px 6px 10px 10px;
+    background:linear-gradient(180deg,#d9b38c,#8a5a2b);
+    box-shadow:inset -3px 0 0 rgba(0,0,0,.2);
+  }
+  .flame{
+    position:absolute;bottom:44px;left:50%;transform:translateX(-50%);
+    width:22px;height:42px;
+    background:radial-gradient(ellipse at 50% 90%,#fff700 0%,#ff9a00 45%,#ff3d00 80%);
+    border-radius:50% 50% 50% 50%/70% 70% 40% 40%;
+    transform-origin:50% 100%;
+    animation:flicker 1.1s ease-in-out infinite alternate;
+    filter:drop-shadow(0 0 8px rgba(255,140,0,.7));
+  }
+  @keyframes flicker{
+    0%{transform:translateX(-50%) scale(1,1) rotate(-3deg)}
+    50%{transform:translateX(-50%) scale(1.08,1.12) rotate(2deg)}
+    100%{transform:translateX(-50%) scale(.96,1.05) rotate(-1deg)}
+  }
+  @media(max-width:480px){.torch-wrap{width:36px;height:72px}}
+
+  /* ===== Score badge (top-right, always visible) ===== */
+  #scoreBadge{
+    position:fixed;top:10px;right:10px;z-index:40;
+    background:linear-gradient(145deg,#fff6c2,var(--gold) 55%,var(--gold-deep));
+    border:3px solid #fff;border-radius:50%;
+    width:84px;height:84px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 2px 4px rgba(255,255,255,.6);
+    text-align:center;line-height:1;
+    transition:transform .2s;
+  }
+  #scoreBadge .medal{font-size:20px}
+  #scoreBadge .lbl{font-size:9px;font-weight:800;color:#5a3d00;margin-top:2px;letter-spacing:.5px}
+  #scoreBadge .val{font-size:22px;font-weight:900;color:#3a2800;margin-top:1px}
+  #scoreBadge .max{font-size:9px;font-weight:700;color:#5a3d00}
+  #scoreBadge.bump{transform:scale(1.12)}
+  @media(max-width:480px){
+    #scoreBadge{width:70px;height:70px}
+    #scoreBadge .val{font-size:18px}
+  }
+
+  /* ===== Screens ===== */
+  .screen{max-width:760px;margin:0 auto;padding:0 14px}
+  .screen[hidden]{display:none}
+
+  /* ===== Identity card ===== */
+  .card{
+    background:var(--paper);border-radius:20px;box-shadow:var(--shadow);
+    padding:clamp(18px,5vw,30px);margin-top:18px;
+  }
+  .card h2{
+    margin:0 0 6px;font-size:clamp(1.15rem,3.5vw,1.5rem);color:var(--ring-blue);
+  }
+  .card p.lead{margin:0 0 18px;color:#444;font-size:clamp(.9rem,2.6vw,1rem);line-height:1.5}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:800;margin-bottom:6px;color:#333;font-size:.95rem}
+  .field input{
+    width:100%;padding:12px 14px;font-size:1.05rem;border:2px solid #cfd8e3;
+    border-radius:12px;outline:none;transition:.15s;font-family:inherit;
+  }
+  .field input:focus{border-color:var(--ring-blue);box-shadow:0 0 0 3px rgba(0,133,199,.15)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:none;cursor:pointer;font-family:inherit;font-weight:800;
+    padding:13px 24px;border-radius:14px;font-size:1rem;
+    transition:transform .12s, box-shadow .12s, opacity .12s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(180deg,#22b14c,#178a3a);color:#fff;box-shadow:0 6px 0 #0f6b2b, 0 10px 16px rgba(0,0,0,.2)}
+  .btn-primary:active{box-shadow:0 3px 0 #0f6b2b}
+  .btn-primary:disabled{background:#9cc9ab;box-shadow:none;cursor:not-allowed;opacity:.7}
+  .btn-gold{background:linear-gradient(180deg,var(--gold),var(--gold-deep));color:#3a2800;box-shadow:0 6px 0 #b07d10,0 10px 16px rgba(0,0,0,.2)}
+  .btn-gold:active{box-shadow:0 3px 0 #b07d10}
+  .btn-ghost{background:#eef3f8;color:#22507a;box-shadow:0 4px 0 #c9d6e2}
+  .btn-ghost:active{box-shadow:0 2px 0 #c9d6e2}
+  .btn:disabled{cursor:not-allowed}
+
+  /* ===== Quiz header ===== */
+  .quiz-top{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin:18px 0 10px;flex-wrap:wrap;
+  }
+  .babak-pill{
+    background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;
+    box-shadow:0 4px 10px rgba(0,0,0,.15);font-size:.9rem;color:#22507a;
+    border:2px solid #d8e6f2;
+  }
+  .babak-pill .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ring-red);margin-right:6px;vertical-align:middle}
+
+  /* ===== Progress map ===== */
+  .progress-map{
+    display:flex;gap:6px;flex-wrap:wrap;background:#fff;
+    padding:10px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.12);
+    margin-bottom:14px;justify-content:center;
+  }
+  .pnode{
+    width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:.8rem;color:#fff;background:#b9c4cf;
+    box-shadow:0 2px 0 #97a3af;transition:.2s;position:relative;
+  }
+  .pnode.cur{background:var(--ring-blue);box-shadow:0 2px 0 #0a5a87;transform:scale(1.15);outline:3px solid #bfe0f5}
+  .pnode.done{background:var(--ok);box-shadow:0 2px 0 #137a36}
+  .pnode.wrong{background:var(--bad);box-shadow:0 2px 0 #9c2424}
+  .pnode.locked{background:#d6dde4;box-shadow:0 2px 0 #b3bcc4;color:#8a96a1}
+  .pnode.babak-break{background:transparent;box-shadow:none;width:auto;color:#22507a;font-size:.7rem;padding:0 4px}
+  @media(max-width:480px){.pnode{width:26px;height:26px;font-size:.72rem}}
+
+  /* ===== Question card ===== */
+  .qcard{
+    background:var(--paper);border-radius:20px;box-shadow:var(--shadow);
+    padding:clamp(16px,4.5vw,26px);position:relative;overflow:hidden;
+    animation:popin .3s ease;
+  }
+  @keyframes popin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .qcard .qmeta{
+    display:flex;align-items:center;gap:10px;margin-bottom:10px;
+  }
+  .qnum{
+    background:linear-gradient(145deg,var(--gold),var(--gold-deep));
+    color:#3a2800;font-weight:900;width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+    box-shadow:0 4px 0 #b07d10;flex-shrink:0;
+  }
+  .qtype-tag{
+    font-size:.72rem;font-weight:800;color:#fff;background:var(--ring-blue);
+    padding:3px 10px;border-radius:999px;letter-spacing:.3px;
+  }
+  .qtext{
+    font-size:clamp(1.05rem,3.2vw,1.35rem);font-weight:700;line-height:1.5;
+    color:#222;margin:6px 0 16px;
+  }
+  .qtext .eq{font-size:1.15em;color:var(--ring-blue)}
+
+  /* ===== Answer widgets ===== */
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  @media(max-width:480px){.opts{grid-template-columns:1fr}}
+  .opt{
+    background:#f3f7fb;border:2px solid #d3dee9;border-radius:14px;
+    padding:14px 16px;font-size:1.1rem;font-weight:700;color:#234;
+    cursor:pointer;text-align:center;transition:.12s;font-family:inherit;
+    box-shadow:0 3px 0 #c9d6e2;
+  }
+  .opt:hover{border-color:var(--ring-blue)}
+  .opt.sel{background:#e3f1fb;border-color:var(--ring-blue);box-shadow:0 3px 0 #7fb8da}
+  .opt.correct{background:#d8f5e3;border-color:var(--ok);box-shadow:0 3px 0 #6fcf8e;color:#136c2c}
+  .opt.wrong{background:#fde0e0;border-color:var(--bad);box-shadow:0 3px 0 #e89b9b;color:#9c2424}
+  .opt.disabled{cursor:not-allowed;opacity:.85}
+
+  .input-wrap{margin-bottom:14px}
+  .input-wrap input{
+    width:100%;max-width:340px;padding:14px 16px;font-size:1.3rem;font-weight:700;
+    border:2px solid #cfd8e3;border-radius:14px;outline:none;text-align:center;
+    font-family:inherit;color:#222;transition:.15s;
+  }
+  .input-wrap input:focus{border-color:var(--ring-blue);box-shadow:0 0 0 3px rgba(0,133,199,.15)}
+  .input-wrap input.correct{border-color:var(--ok);background:#eafaf0;color:#136c2c}
+  .input-wrap input.wrong{border-color:var(--bad);background:#fdecec;color:#9c2424}
+
+  .tf-wrap{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .tf-card{
+    flex:1;min-width:140px;background:#f3f7fb;border:2px solid #d3dee9;border-radius:16px;
+    padding:18px 14px;text-align:center;cursor:pointer;transition:.12s;box-shadow:0 3px 0 #c9d6e2;
+  }
+  .tf-card .big{font-size:2rem;display:block}
+  .tf-card .lbl{font-weight:800;font-size:1rem}
+  .tf-card.sel{background:#e3f1fb;border-color:var(--ring-blue);box-shadow:0 3px 0 #7fb8da}
+  .tf-card.correct{background:#d8f5e3;border-color:var(--ok);box-shadow:0 3px 0 #6fcf8e}
+  .tf-card.wrong{background:#fde0e0;border-color:var(--bad);box-shadow:0 3px 0 #e89b9b}
+  .tf-stmt{font-size:1.05rem;font-weight:700;margin-bottom:14px;padding:12px 14px;background:#f3f7fb;border-radius:12px;border:2px dashed #c3d2e0;text-align:center}
+
+  .tap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;max-width:420px}
+  @media(max-width:480px){.tap-grid{grid-template-columns:repeat(2,1fr)}}
+  .tap-tile{
+    background:linear-gradient(180deg,#fff,#eef3f8);border:2px solid #cfddee;border-radius:14px;
+    padding:16px 8px;font-size:1.25rem;font-weight:800;color:#234;cursor:pointer;
+    text-align:center;transition:.12s;box-shadow:0 3px 0 #b9c8d6;
+  }
+  .tap-tile:hover{border-color:var(--ring-blue)}
+  .tap-tile.correct{background:#d8f5e3;border-color:var(--ok);box-shadow:0 3px 0 #6fcf8e;color:#136c2c}
+  .tap-tile.wrong{background:#fde0e0;border-color:var(--bad);box-shadow:0 3px 0 #e89b9b;color:#9c2424;animation:shake .35s}
+  .tap-tile.disabled{cursor:not-allowed;opacity:.85}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  /* drag/drop */
+  .drag-q .slots{
+    display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0 16px;flex-wrap:wrap;
+  }
+  .slot-group{display:flex;gap:6px}
+  .comma{font-size:2rem;font-weight:900;color:#22507a;align-self:center}
+  .slot{
+    width:54px;height:64px;border:2px dashed #9fb1c2;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;
+    background:#f3f7fb;cursor:pointer;transition:.12s;color:#22507a;
+  }
+  .slot.filled{background:#fffce0;border:2px solid var(--gold-deep);cursor:pointer}
+  .slot.drop-hover{background:#e3f1fb;border-color:var(--ring-blue)}
+  @media(max-width:480px){.slot{width:46px;height:54px;font-size:1.3rem}}
+  .tray{
+    background:#f3f7fb;border:2px solid #d3dee9;border-radius:14px;padding:12px;
+    display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;min-height:64px;
+  }
+  .dtile{
+    width:48px;height:54px;border-radius:10px;background:linear-gradient(180deg,#fff,#e9eff5);
+    border:2px solid #b9c8d6;font-size:1.4rem;font-weight:900;color:#234;
+    display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;
+    box-shadow:0 3px 0 #a3b3c2;user-select:none;transition:.1s;
+  }
+  .dtile:hover{border-color:var(--ring-blue)}
+  .dtile.used{opacity:.25;cursor:default}
+  .dtile.dragging{opacity:.85;transform:scale(1.08);cursor:grabbing}
+  @media(max-width:480px){.dtile{width:42px;height:48px;font-size:1.2rem}}
+
+  /* ===== Feedback ===== */
+  .feedback{
+    border-radius:14px;padding:14px 16px;margin:0 0 14px;font-weight:700;
+    display:none;align-items:flex-start;gap:10px;font-size:1rem;line-height:1.45;
+    animation:popin .25s ease;
+  }
+  .feedback.show{display:flex}
+  .feedback.ok{background:#e7f8ee;border:2px solid var(--ok);color:#136c2c}
+  .feedback.bad{background:#fdecec;border:2px solid var(--bad);color:#9c2424}
+  .feedback.info{background:#fff7e0;border:2px solid var(--gold-deep);color:#6b4a00}
+  .feedback .ic{font-size:1.5rem;line-height:1;flex-shrink:0}
+  .feedback small{display:block;font-weight:600;opacity:.9;margin-top:4px;font-size:.85rem}
+
+  /* ===== Footer actions ===== */
+  .qfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .qfoot .spacer{flex:1}
+
+  /* ===== Confetti ===== */
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .conf-piece{position:absolute;top:-20px;width:10px;height:14px;opacity:.9;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:1}}
+
+  /* ===== Results ===== */
+  .result-card{text-align:center}
+  .podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:14px 0 18px;height:150px}
+  .pod{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+  .pod .place{font-weight:900;color:#fff;font-size:.9rem;writing-mode:vertical-rl;transform:rotate(180deg)}
+  .pod .bar{width:54px;border-radius:8px 8px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:1.6rem}
+  .pod.p1 .bar{height:120px;background:linear-gradient(180deg,var(--gold),var(--gold-deep))}
+  .pod.p2 .bar{height:90px;background:linear-gradient(180deg,#e8e8e8,#a8a8a8)}
+  .pod.p3 .bar{height:66px;background:linear-gradient(180deg,#e0995a,#a85a23)}
+  @media(max-width:480px){.pod .bar{width:46px}.podium{height:130px}.pod.p1 .bar{height:104px}.pod.p2 .bar{height:78px}.pod.p3 .bar{height:56px}}
+  .medal-big{font-size:clamp(3rem,12vw,5rem);line-height:1}
+  .score-final{
+    display:inline-block;background:linear-gradient(145deg,var(--gold),var(--gold-deep));
+    color:#3a2800;font-weight:900;font-size:clamp(2rem,8vw,3rem);
+    padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 #b07d10,0 10px 20px rgba(0,0,0,.2);
+    margin:6px 0;
+  }
+  .review-list{text-align:left;margin:18px 0 0}
+  .review-list li{padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:.92rem;line-height:1.4;list-style:none;display:flex;gap:8px;align-items:flex-start}
+  .review-list li.ok{background:#eafaf0;color:#136c2c}
+  .review-list li.half{background:#fff7e0;color:#6b4a00}
+  .review-list li.no{background:#fdecec;color:#9c2424}
+  .review-list .rk{font-weight:800;flex-shrink:0}
+
+  .hint-note{font-size:.8rem;color:#666;margin-top:18px;text-align:center;font-style:italic}
+  .sig{margin-top:18px;text-align:center;color:#fff;font-weight:700;font-size:.85rem;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+
+<!-- Torch -->
+<div class="torch-wrap" aria-hidden="true">
+  <div class="flame"></div>
+  <div class="torch-handle"></div>
+</div>
+
+<!-- Score badge (top-right, always visible) -->
+<div id="scoreBadge" title="Skor sementara">
+  <div class="medal">🏅</div>
+  <div class="lbl">SKOR</div>
+  <div class="val" id="scoreVal">0</div>
+  <div class="max">/ 100</div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="rings" aria-hidden="true">
+    <span class="ring b"></span><span class="ring k"></span>
+    <span class="ring r"></span><br>
+  </div>
+  <div style="display:flex;justify-content:center;gap:0;margin-top:-8px">
+    <span class="ring y"></span><span class="ring g"></span>
+  </div>
+  <div class="title-band">
+    <h1>⚽ Olimpiade Matematika 🏆</h1>
+    <div class="sub">Cabang: Penjumlahan &amp; Pengurangan Desimal • Kelas 3</div>
+  </div>
+</header>
+
+<!-- ===== Screen: Identity ===== -->
+<section class="screen" id="screenIdentity">
+  <div class="card">
+    <h2>🏅 Selamat Datang, Atlet Cilik!</h2>
+    <p class="lead">Sebelum bertanding, isi identitas kamu terlebih dahulu. Ada <b>2 babak</b>: <b>Babak Penyisihan</b> (4 soal) dan <b>Babak Final</b> (6 soal). Total <b>10 soal</b> bernilai <b>100 poin</b>.</p>
+    <div class="field">
+      <label for="inName">👤 Nama Lengkap</label>
+      <input id="inName" type="text" placeholder="Tulis namamu di sini..." autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="inClass">🏫 Kelas</label>
+      <input id="inClass" type="text" placeholder="Contoh: 3 A" autocomplete="off">
+    </div>
+    <div style="background:#fff7e0;border:2px solid var(--gold-deep);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:.92rem;color:#6b4a00;line-height:1.5">
+      <b>📜 Aturan Pertandingan:</b><br>
+      • Tiap soal benar = <b>10 poin</b>.<br>
+      • Jika salah, kamu boleh <b>mengulang 1 kali</b>. Jika benar saat mengulang, skor soal itu berkurang <b>2 poin</b>.<br>
+      • Soal berikutnya <b>terkunci</b> sampai soal sebelumnya selesai.<br>
+      • Babak Final terbuka setelah seluruh soal Babak Penyisihan selesai.<br>
+      • <b>Tidak ada petunjuk</b> — percayakan pada kemampuanmu sendiri! 💪
+    </div>
+    <button class="btn btn-gold" id="btnStart" disabled>Mulai Bertanding! 🏃</button>
+  </div>
+</section>
+
+<!-- ===== Screen: Quiz ===== -->
+<section class="screen" id="screenQuiz" hidden>
+  <div class="quiz-top">
+    <div class="babak-pill" id="babakPill"><span class="dot"></span><span id="babakTxt">Babak Penyisihan</span></div>
+    <div style="font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);font-size:.9rem" id="studentTag">—</div>
+  </div>
+  <div class="progress-map" id="progressMap"></div>
+  <div class="qcard" id="qcard"><!-- rendered by JS --></div>
+  <div class="qfoot" id="qfoot"><!-- rendered by JS --></div>
+</section>
+
+<!-- ===== Screen: Results ===== -->
+<section class="screen" id="screenResults" hidden>
+  <div class="card result-card">
+    <h2>🏁 Pertandingan Selesai!</h2>
+    <div class="podium" aria-hidden="true">
+      <div class="pod p2"><div class="bar">🥈</div></div>
+      <div class="pod p1"><div class="bar">🥇</div></div>
+      <div class="pod p3"><div class="bar">🥉</div></div>
+    </div>
+    <div class="medal-big" id="resMedal">🏅</div>
+    <div id="resTitle" style="font-size:1.3rem;font-weight:800;color:var(--ring-blue);margin:4px 0"></div>
+    <div style="color:#444;margin-bottom:4px" id="resStudent"></div>
+    <div class="score-final" id="resScore">0</div>
+    <div style="color:#444" id="resBreakdown"></div>
+    <ul class="review-list" id="reviewList"></ul>
+    <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-gold" id="btnReplay">Main Lagi 🔄</button>
+      <button class="btn btn-ghost" id="btnPrint">Cetak / Simpan 🖨️</button>
+    </div>
+  </div>
+</section>
+
+<div id="confetti" aria-hidden="true"></div>
+<div class="sig" id="sig" hidden></div>
+
+<script>
+/* ============================================================
+   DATA — 10 soal, 2 babak
+   ============================================================ */
+const QUESTIONS = [
+  // ---- Babak 1: Penyisihan ----
+  {
+    n:1, babak:1, type:"mcq",
+    text:'Hitunglah: <span class="eq">12,5 + 4,75</span>',
+    answer:"17,25",
+    options:["17,25","17,15","16,25","17,30"]
+  },
+  {
+    n:2, babak:1, type:"input",
+    text:'Hitunglah: <span class="eq">25,8 − 13,2</span>',
+    answer:"12,6"
+  },
+  {
+    n:3, babak:1, type:"tf",
+    text:'Berapakah hasil dari <span class="eq">0,85 + 1,2</span>?',
+    statement:"Pernyataan: Hasil dari 0,85 + 1,2 adalah 2,05",
+    answer:"benar"   // pernyataan benar
+  },
+  {
+    n:4, babak:1, type:"tap",
+    text:'Tentukan hasil dari <span class="eq">9,5 − 4,67</span>. Ketuk angka yang benar!',
+    answer:"4,83",
+    tiles:["4,83","4,73","5,83","14,17","4,93","13,83"]
+  },
+  // ---- Babak 2: Final ----
+  {
+    n:5, babak:2, type:"input",
+    text:'Selesaikan: <span class="eq">15,4 + 7,89 + 0,125</span>',
+    answer:"23,415"
+  },
+  {
+    n:6, babak:2, type:"input",
+    text:'Sebuah botol berisi 2 liter air. Jika diminum sebanyak 0,755 liter, berapa sisa air dalam botol? <br><span style="font-size:.9em;color:#666">(tulis dalam liter, pakai koma)</span>',
+    answer:"1,245"
+  },
+  {
+    n:7, babak:2, type:"mcq",
+    text:'Ibu membeli terigu 3,5 kg dan telur 1,25 kg. Di perjalanan, telur pecah sebanyak 0,4 kg. Berapa berat total belanjaan Ibu yang tersisa?',
+    answer:"4,35",
+    options:["4,35","4,75","3,95","5,15"]
+  },
+  {
+    n:8, babak:2, type:"drag",
+    text:'Hitunglah: <span class="eq">100 − 45,35</span>. Susun angka hasilnya dengan menyeret ketukan angka ke kotak!',
+    answer:"54,65",
+    digits:["5","4","6","5","3","8","2","9"]  // 4 dipakai + 4 pengecoh
+  },
+  {
+    n:9, babak:2, type:"input",
+    text:'Cari nilai <b>x</b> dari persamaan: <span class="eq">x + 4,5 = 12,1</span>',
+    answer:"7,6"
+  },
+  {
+    n:10, babak:2, type:"mcq",
+    text:'Berapakah selisih antara <span class="eq">(5,6 + 4,4)</span> dan <span class="eq">(12 − 3,75)</span>?',
+    answer:"1,75",
+    options:["1,75","2,25","0,75","1,25"]
+  }
+];
+
+const TYPE_LABEL = {
+  mcq:"Pilihan Ganda",
+  input:"Isian Singkat",
+  tf:"Benar / Salah",
+  tap:"Ketuk Jawaban",
+  drag:"Susun Angka"
+};
+
+const OK_MSGS = [
+  ["🏅","Luar biasa! Jawabanmu tepat sasaran seperti juara!"],
+  ["⭐","Hebat sekali! Kamu menjawab dengan benar!"],
+  ["🔥","Keren! Konsistensimu pantas dipuji!"],
+  ["💪","Mantap! Otakmu secepat pelari olimpiade!"],
+  ["🎉","Tepat! Kamu pantas berdiri di podium!"]
+];
+const BAD_MSGS = [
+  ["🤔","Belum tepat. Ayo coba sekali lagi, kamu pasti bisa!"],
+  ["💪","Yah, jawabanmu belum benar. Jangan menyerah, coba lagi!"],
+  ["😊","Hampir! Coba periksa lagi perhitunganmu, semangat ya!"]
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const TOTAL = QUESTIONS.length;
+const POINTS_PER = 10;        // 10 x 10 = 100
+const RETRY_PENALTY = 2;      // tiap soal max 1 ulang, benar saat ulang = -2
+let state = null;
+
+function freshState(){
+  return {
+    started:false,
+    name:"", kelas:"",
+    cur:0,                  // index soal aktif
+    per: QUESTIONS.map(()=>({ attempts:0, status:"locked", score:0, usedRetry:false, revealedAnswer:null }))
+    // status: locked | current | done(ok/half/no)
+  };
+}
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+function $(s,r){return (r||document).querySelector(s)}
+function $all(s,r){return Array.from((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function normalizeNum(s){
+  if(s==null) return null;
+  s = String(s).trim().replace(/\s/g,"");
+  if(s==="") return null;
+  // terima koma atau titik sebagai pemisah desimal; buang pemisah ribuan (titik ganda)
+  // sederhana: ganti koma -> titik
+  s = s.replace(",", ".");
+  // buang titik ribuan: jika ada lebih dari satu titik, asumsikan titik adalah ribuan kecuali yg terakhir
+  const parts = s.split(".");
+  if(parts.length>2){
+    // gabungkan semua kecuali titik terakhir sebagai ribuan
+    s = parts.slice(0,-1).join("") + "." + parts[parts.length-1];
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+function numEq(a,b){
+  const x=normalizeNum(a), y=normalizeNum(b);
+  if(x==null||y==null) return false;
+  return Math.abs(x-y) < 1e-9;
+}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function shuffle(arr){
+  // Fisher-Yates, returns a new array (does not mutate original)
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+/* ============================================================
+   Score badge + progress map
+   ============================================================ */
+function updateScoreBadge(){
+  const total = state.per.reduce((s,p)=>s+p.score,0);
+  $("#scoreVal").textContent = total;
+  const b = $("#scoreBadge");
+  b.classList.add("bump");
+  setTimeout(()=>b.classList.remove("bump"),220);
+}
+function totalScore(){return state.per.reduce((s,p)=>s+p.score,0)}
+
+function buildProgressMap(){
+  const map = $("#progressMap");
+  map.innerHTML="";
+  QUESTIONS.forEach((q,i)=>{
+    if(i===4){ // tanda pemisah babak
+      const br=document.createElement("div");
+      br.className="pnode babak-break";br.textContent="•";
+      map.appendChild(br);
+    }
+    const node=document.createElement("div");
+    node.className="pnode";
+    const p=state.per[i];
+    if(i===state.cur && p.status!=="done"){ node.classList.add("cur"); node.textContent=q.n; }
+    else if(p.status==="done"){
+      if(p.score>0) {node.classList.add("done");node.textContent="✓";}
+      else {node.classList.add("wrong");node.textContent="✕";}
+    } else if(p.status==="locked"){ node.classList.add("locked"); node.textContent="🔒"; }
+    else { node.textContent=q.n; }
+    node.title="Soal "+q.n;
+    map.appendChild(node);
+  });
+}
+
+/* ============================================================
+   Rendering: question card by type
+   ============================================================ */
+function renderQuestion(){
+  const q = QUESTIONS[state.cur];
+  const p = state.per[state.cur];
+  $("#babakTxt").textContent = q.babak===1 ? "Babak Penyisihan" : "Babak Final";
+  $("#babakPill").querySelector(".dot").style.background = q.babak===1 ? "var(--ring-red)" : "var(--ring-blue)";
+
+  const card = $("#qcard");
+  let body = `
+    <div class="qmeta">
+      <div class="qnum">${q.n}</div>
+      <span class="qtype-tag">${TYPE_LABEL[q.type]}</span>
+      ${q.babak===2 ? '<span class="qtype-tag" style="background:var(--ring-red)">FINAL</span>' : ''}
+    </div>
+    <div class="qtext">${q.text}</div>
+    <div class="feedback" id="fb"></div>
+  `;
+
+  if(q.type==="mcq") body += mcqBody(q,p);
+  else if(q.type==="input") body += inputBody(q,p);
+  else if(q.type==="tf") body += tfBody(q,p);
+  else if(q.type==="tap") body += tapBody(q,p);
+  else if(q.type==="drag") body += dragBody(q,p);
+
+  card.innerHTML = body;
+  renderFoot(q,p);
+  attachQuestion(q,p);
+}
+
+function mcqBody(q,p){
+  const opts = shuffle(q.options);
+  return `<div class="opts" id="opts">`+ opts.map((o,i)=>
+    `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join("") +`</div>`;
+}
+function inputBody(q,p){
+  const unit = q.n===6 ? ' liter' : '';
+  return `<div class="input-wrap"><input id="ansInput" type="text" inputmode="decimal" placeholder="Tulis jawaban..." autocomplete="off">${unit?`<div style="margin-top:6px;color:#666;font-size:.85rem">${unit}</div>`:''}</div>`;
+}
+function tfBody(q,p){
+  return `<div class="tf-stmt">${esc(q.statement)}</div>
+    <div class="tf-wrap">
+      <button class="tf-card" data-v="salah"><span class="big">❌</span><span class="lbl">SALAH</span></button>
+      <button class="tf-card" data-v="benar"><span class="big">✅</span><span class="lbl">BENAR</span></button>
+    </div>`;
+}
+function tapBody(q,p){
+  const tiles = shuffle(q.tiles);
+  return `<div class="tap-grid" id="tapGrid">`+ tiles.map(t=>
+    `<button class="tap-tile" data-v="${esc(t)}">${esc(t)}</button>`).join("") +`</div>`;
+}
+function dragBody(q,p){
+  // slot layout: [d][d] , [d][d]  -> 54,65
+  return `<div class="drag-q">
+    <div class="slots" id="slots">
+      <div class="slot-group">
+        <div class="slot" data-pos="0"></div>
+        <div class="slot" data-pos="1"></div>
+      </div>
+      <div class="comma">,</div>
+      <div class="slot-group">
+        <div class="slot" data-pos="2"></div>
+        <div class="slot" data-pos="3"></div>
+      </div>
+    </div>
+    <div style="text-align:center;color:#666;font-size:.85rem;margin-bottom:8px">Seret ketukan angka ke kotak, atau ketuk untuk mengisi. Ketuk kotak untuk mengosongkan.</div>
+    <div class="tray" id="tray">`+ shuffle(q.digits).map((d,i)=>
+      `<div class="dtile" data-d="${d}" data-i="${i}">${d}</div>`).join("") +`</div>
+  </div>`;
+}
+
+function renderFoot(q,p){
+  const foot = $("#qfoot");
+  const isDone = p.status==="done";
+  const isLast = state.cur === TOTAL-1;
+  foot.innerHTML = `
+    <button class="btn btn-ghost" id="btnCheck">Periksa Jawaban ✅</button>
+    <div class="spacer"></div>
+    <button class="btn btn-primary" id="btnNext" disabled>${isLast ? "Lihat Hasil 🏁" : "Soal Berikutnya ➡️"}</button>
+  `;
+}
+
+/* ============================================================
+   Per-type attach & check
+   ============================================================ */
+function attachQuestion(q,p){
+  if(q.type==="mcq"){
+    $all("#opts .opt").forEach(b=>{
+      b.addEventListener("click",()=>{
+        if(p.status==="done") return;
+        $all("#opts .opt").forEach(x=>x.classList.remove("sel"));
+        b.classList.add("sel");
+        enableCheck(true);
+      });
+    });
+  } else if(q.type==="input"){
+    const inp = $("#ansInput");
+    inp.addEventListener("input",()=>enableCheck(inp.value.trim()!==""));
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter") $("#btnCheck").click(); });
+    setTimeout(()=>inp.focus(),50);
+  } else if(q.type==="tf"){
+    $all(".tf-card").forEach(b=>{
+      b.addEventListener("click",()=>{
+        if(p.status==="done") return;
+        $all(".tf-card").forEach(x=>x.classList.remove("sel"));
+        b.classList.add("sel");
+        enableCheck(true);
+      });
+    });
+  } else if(q.type==="tap"){
+    $all("#tapGrid .tap-tile").forEach(b=>{
+      b.addEventListener("click",()=>{
+        if(p.status==="done") return;
+        $all("#tapGrid .tap-tile").forEach(x=>x.classList.remove("sel"));
+        b.classList.add("sel");
+        enableCheck(true);
+      });
+    });
+  } else if(q.type==="drag"){
+    setupDrag(q,p);
+    enableCheck(false);
+  }
+
+  $("#btnCheck").addEventListener("click",()=>onCheck(q,p));
+  $("#btnNext").addEventListener("click",()=>onNext(q,p));
+  enableCheck(false);
+}
+
+function enableCheck(en){ $("#btnCheck").disabled = !en; }
+
+function getCurrentAnswer(q){
+  if(q.type==="mcq"){
+    const s=$("#opts .opt.sel"); return s? s.dataset.v : null;
+  }
+  if(q.type==="input"){ return $("#ansInput").value; }
+  if(q.type==="tf"){ const s=$(".tf-card.sel"); return s? s.dataset.v : null; }
+  if(q.type==="tap"){ const s=$("#tapGrid .tap-tile.sel"); return s? s.dataset.v : null; }
+  if(q.type==="drag"){
+    const slots=$all("#slots .slot");
+    let str=""; let full=true;
+    slots.forEach(sl=>{ const v=sl.dataset.d; if(v==null) full=false; str+=(v||""); });
+    if(!full) return null;
+    // bentuk: dd,dd
+    return str.slice(0,2)+","+str.slice(2);
+  }
+  return null;
+}
+
+function markVisual(q,p,correct,userVal){
+  if(q.type==="mcq"){
+    $all("#opts .opt").forEach(b=>{
+      b.classList.add("disabled");
+      if(numEq(b.dataset.v,q.answer)) b.classList.add("correct");
+      else if(b.dataset.v===userVal) b.classList.add("wrong");
+    });
+  } else if(q.type==="input"){
+    const inp=$("#ansInput");
+    inp.disabled=true;
+    inp.classList.add(correct?"correct":"wrong");
+  } else if(q.type==="tf"){
+    $all(".tf-card").forEach(b=>{
+      b.style.pointerEvents="none";
+      if(b.dataset.v===q.answer) b.classList.add("correct");
+      else if(b.classList.contains("sel")) b.classList.add("wrong");
+    });
+  } else if(q.type==="tap"){
+    $all("#tapGrid .tap-tile").forEach(b=>{
+      b.classList.add("disabled");
+      if(numEq(b.dataset.v,q.answer)) b.classList.add("correct");
+      else if(b.dataset.v===userVal) b.classList.add("wrong");
+    });
+  } else if(q.type==="drag"){
+    $all(".dtile").forEach(d=>d.style.pointerEvents="none");
+    $all("#slots .slot").forEach(s=>s.classList.add("filled"));
+  }
+}
+
+function clearVisual(q){
+  // untuk retry: reset pilihan tanpa rebuild total
+  if(q.type==="mcq"){ $all("#opts .opt").forEach(b=>b.classList.remove("sel")); enableCheck(false); }
+  else if(q.type==="input"){ const i=$("#ansInput"); i.value=""; i.classList.remove("correct","wrong"); i.disabled=false; enableCheck(false); setTimeout(()=>i.focus(),30); }
+  else if(q.type==="tf"){ $all(".tf-card").forEach(b=>b.classList.remove("sel")); enableCheck(false); }
+  else if(q.type==="tap"){ $all("#tapGrid .tap-tile").forEach(b=>b.classList.remove("sel")); enableCheck(false); }
+  else if(q.type==="drag"){ resetDrag(); }
+}
+
+/* ============================================================
+   Check / retry / next
+   ============================================================ */
+function onCheck(q,p){
+  if(p.status==="done") return;
+  const userVal = getCurrentAnswer(q);
+  if(userVal==null || (q.type!=="tf" && String(userVal).trim()==="")){
+    showFb("info","ℹ️","Isi jawabanmu dulu ya, lalu tekan Periksa.");
+    return;
+  }
+  let correct;
+  if(q.type==="tf"){
+    correct = (userVal === q.answer);
+  } else if(q.type==="drag"){
+    correct = (userVal === q.answer); // sudah format dd,dd
+  } else {
+    correct = numEq(userVal, q.answer);
+  }
+
+  p.attempts++;
+  if(correct){
+    let score = POINTS_PER;
+    if(p.usedRetry) score = POINTS_PER - RETRY_PENALTY; // 8
+    p.score = score;
+    p.status="done";
+    markVisual(q,p,true,userVal);
+    const m = pick(OK_MSGS);
+    const extra = p.usedRetry ? `<small>Skor soal ini: ${score} poin (pakai ulangan, −2).</small>` : `<small>Skor soal ini: ${score} poin. Sekali tembus! 🎯</small>`;
+    showFb("ok",m[0],m[1], extra);
+    confetti();
+    enableCheck(false);
+    $("#btnNext").disabled=false;
+    $("#btnCheck").disabled=true;
+    updateScoreBadge();
+    buildProgressMap();
+  } else {
+    markVisual(q,p,false,userVal);
+    if(!p.usedRetry){
+      // beri 1 kesempatan ulang
+      p.usedRetry=true;
+      const m = pick(BAD_MSGS);
+      showFb("bad",m[0],m[1],
+        `<small>Kamu punya <b>1 kesempatan mengulang</b>. Jika benar saat ulang, skor soal ini berkurang 2 poin. <button id="btnRetry" class="btn btn-ghost" style="margin-left:6px;padding:6px 12px;font-size:.8rem">Ulangi Jawaban 🔄</button></small>`);
+      $("#btnCheck").disabled=true;
+      $("#btnRetry").addEventListener("click",()=>{
+        // reset visual, biarkan coba lagi
+        clearVisual(q);
+        hideFb();
+        enableCheck(false);
+      });
+    } else {
+      // sudah 2x salah -> selesai, skor 0, tampilkan jawaban benar
+      p.score=0;
+      p.status="done";
+      const m = pick(BAD_MSGS);
+      showFb("bad","📋",`Jawaban yang benar adalah <b>${esc(q.answer)}</b>.`,
+        `<small>Skor soal ini: 0 poin. Pelajari ya, lalu lanjut ke soal berikutnya! 📚</small>`);
+      $("#btnCheck").disabled=true;
+      $("#btnNext").disabled=false;
+      updateScoreBadge();
+      buildProgressMap();
+    }
+  }
+}
+
+function onNext(q,p){
+  if(p.status!=="done") return;
+  if(state.cur < TOTAL-1){
+    state.cur++;
+    state.per[state.cur].status = (state.per[state.cur].status==="locked") ? "current" : state.per[state.cur].status;
+    if(state.per[state.cur].status!=="done") state.per[state.cur].status="current";
+    renderQuestion();
+    buildProgressMap();
+    window.scrollTo({top:0,behavior:"smooth"});
+  } else {
+    showResults();
+  }
+}
+
+function showFb(kind,ic,msg,extra){
+  const fb=$("#fb");
+  fb.className="feedback show "+kind;
+  fb.innerHTML = `<div class="ic">${ic}</div><div>${msg}${extra?extra:""}</div>`;
+  setTimeout(()=>{ fb.scrollIntoView({behavior:"smooth",block:"nearest"}); },30);
+}
+function hideFb(){ const fb=$("#fb"); fb.className="feedback"; fb.innerHTML=""; }
+
+/* ============================================================
+   Drag and drop (pointer events, support touch + mouse + click)
+   ============================================================ */
+function setupDrag(q,p){
+  const tray=$("#tray"), slots=$all("#slots .slot");
+  let dragging=null, ghost=null, originX=0, originY=0;
+
+  function placeInSlot(tile, slot){
+    if(slot.dataset.d){ // slot terisi -> kembalikan dulu
+      freeTile(slot);
+    }
+    slot.dataset.d = tile.dataset.d;
+    slot.dataset.from = tile.dataset.i;
+    slot.textContent = tile.dataset.d;
+    slot.classList.add("filled");
+    tile.classList.add("used");
+    checkDragComplete();
+  }
+  function freeTile(slot){
+    const idx=slot.dataset.from;
+    const d=slot.dataset.d;
+    if(idx!=null){
+      const t=$(`.dtile[data-i="${idx}"]`);
+      if(t) t.classList.remove("used");
+    }
+    slot.removeAttribute("data-d");
+    slot.removeAttribute("data-from");
+    slot.textContent="";
+    slot.classList.remove("filled");
+    checkDragComplete();
+  }
+  window._dragFree=freeTile;
+
+  $all(".dtile").forEach(t=>{
+    // klik untuk isi slot kosong berikutnya
+    t.addEventListener("click",()=>{
+      if(p.status==="done"||t.classList.contains("used")) return;
+      const nextEmpty = slots.find(s=>!s.dataset.d);
+      if(nextEmpty) placeInSlot(t,nextEmpty);
+    });
+    // pointer drag
+    t.addEventListener("pointerdown",e=>{
+      if(p.status==="done"||t.classList.contains("used")) return;
+      e.preventDefault();
+      dragging=t;
+      const r=t.getBoundingClientRect();
+      originX=e.clientX; originY=e.clientY;
+      ghost=t.cloneNode(true);
+      ghost.classList.add("dragging");
+      ghost.style.position="fixed";
+      ghost.style.left=r.left+"px";
+      ghost.style.top=r.top+"px";
+      ghost.style.width=r.width+"px";
+      ghost.style.height=r.height+"px";
+      ghost.style.zIndex=70;
+      ghost.style.pointerEvents="none";
+      document.body.appendChild(ghost);
+      t.style.opacity=".3";
+      t.setPointerCapture(e.pointerId);
+    });
+    t.addEventListener("pointermove",e=>{
+      if(!dragging) return;
+      const dx=e.clientX-originX, dy=e.clientY-originY;
+      const r=dragging.getBoundingClientRect();
+      ghost.style.left=(r.left+dx)+"px";
+      ghost.style.top=(r.top+dy)+"px";
+      originX=e.clientX; originY=e.clientY;
+      // hover deteksi slot
+      slots.forEach(s=>s.classList.remove("drop-hover"));
+      const el=document.elementFromPoint(e.clientX,e.clientY);
+      if(el && el.classList.contains("slot")) el.classList.add("drop-hover");
+    });
+    t.addEventListener("pointerup",e=>{
+      if(!dragging) return;
+      const el=document.elementFromPoint(e.clientX,e.clientY);
+      slots.forEach(s=>s.classList.remove("drop-hover"));
+      if(el && el.classList.contains("slot")){
+        placeInSlot(dragging, el);
+      }
+      dragging.style.opacity="";
+      if(ghost){ghost.remove();ghost=null;}
+      try{dragging.releasePointerCapture(e.pointerId);}catch(_){}
+      dragging=null;
+    });
+  });
+  // klik slot untuk kosongkan
+  slots.forEach(s=>s.addEventListener("click",()=>{
+    if(p.status==="done") return;
+    if(s.dataset.d) freeTile(s);
+  }));
+
+  function checkDragComplete(){
+    const allFilled = slots.every(s=>s.dataset.d);
+    enableCheck(allFilled);
+  }
+}
+function resetDrag(){
+  const slots=$all("#slots .slot");
+  slots.forEach(s=>{
+    s.removeAttribute("data-d");s.removeAttribute("data-from");
+    s.textContent="";s.classList.remove("filled","drop-hover");
+  });
+  $all(".dtile").forEach(t=>t.classList.remove("used"));
+  enableCheck(false);
+}
+
+/* ============================================================
+   Confetti
+   ============================================================ */
+function confetti(){
+  const box=$("#confetti");
+  const colors=["#0085C7","#F4C300","#009F3D","#DF0024","#FFD700","#ff8a00"];
+  for(let i=0;i<28;i++){
+    const p=document.createElement("div");
+    p.className="conf-piece";
+    p.style.left=Math.random()*100+"vw";
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration=(1.6+Math.random()*1.4)+"s";
+    p.style.animationDelay=(Math.random()*.4)+"s";
+    p.style.transform="rotate("+(Math.random()*360)+"deg)";
+    p.style.width=(6+Math.random()*8)+"px";
+    p.style.height=(10+Math.random()*10)+"px";
+    box.appendChild(p);
+    setTimeout(()=>p.remove(),3500);
+  }
+}
+
+/* ============================================================
+   Flow: start -> quiz -> results
+   ============================================================ */
+function startQuiz(){
+  state.name = $("#inName").value.trim();
+  state.kelas = $("#inClass").value.trim();
+  if(!state.name || !state.kelas) return;
+  state.started=true;
+  state.per[0].status="current";
+  $("#screenIdentity").hidden=true;
+  $("#screenQuiz").hidden=false;
+  $("#studentTag").textContent = "👤 "+state.name+" • "+state.kelas;
+  renderQuestion();
+  buildProgressMap();
+  updateScoreBadge();
+}
+
+function showResults(){
+  $("#screenQuiz").hidden=true;
+  $("#screenResults").hidden=false;
+  const total = totalScore();
+  let medal,title;
+  if(total>=90){medal="🥇";title="JUARA 1 — Medali Emas!";}
+  else if(total>=75){medal="🥈";title="JUARA 2 — Medali Perak!";}
+  else if(total>=60){medal="🥉";title="JUARA 3 — Medali Perunggu!";}
+  else {medal="🎖️";title="Medali Partisipasi — Tetap Semangat!";}
+  $("#resMedal").textContent=medal;
+  $("#resTitle").textContent=title;
+  $("#resStudent").textContent = state.name+" • Kelas "+state.kelas;
+  $("#resScore").textContent = total;
+  const benar = state.per.filter(p=>p.score>0).length;
+  const benarPenuh = state.per.filter(p=>p.score===POINTS_PER).length;
+  const pakaiUlang = state.per.filter(p=>p.score===POINTS_PER-RETRY_PENALTY).length;
+  const salahTotal = state.per.filter(p=>p.score===0).length;
+  $("#resBreakdown").innerHTML =
+    `Benar ${benar} dari ${TOTAL} soal &nbsp;•&nbsp; ` +
+    `Sekali tembus: ${benarPenuh} &nbsp;•&nbsp; ` +
+    `Benar saat ulang: ${pakaiUlang} &nbsp;•&nbsp; ` +
+    `Salah: ${salahTotal}`;
+
+  // review list
+  const ul=$("#reviewList"); ul.innerHTML="";
+  QUESTIONS.forEach((q,i)=>{
+    const p=state.per[i];
+    const li=document.createElement("li");
+    let cls="no", ic="❌", note="Salah / tidak terjawab";
+    if(p.score===POINTS_PER){cls="ok";ic="✅";note="Benar (sekal tembus) — 10 poin";}
+    else if(p.score===POINTS_PER-RETRY_PENALTY){cls="half";ic="🟡";note="Benar saat ulang — 8 poin";}
+    li.className=cls;
+    li.innerHTML=`<span class="rk">${ic} Soal ${q.n}</span><span>${note}. <b>Jawaban: ${esc(q.answer)}</b></span>`;
+    ul.appendChild(li);
+  });
+  if(total>=75) confetti();
+  $("#sig").hidden=false;
+  $("#sig").textContent = "🏆 Olimpiade Matematika Kelas 3 — "+new Date().toLocaleDateString("id-ID");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ============================================================
+   Init
+   ============================================================ */
+state = freshState();
+(function init(){
+  const n=$("#inName"), c=$("#inClass"), b=$("#btnStart");
+  const upd=()=>{ b.disabled = !(n.value.trim() && c.value.trim()); };
+  n.addEventListener("input",upd); c.addEventListener("input",upd);
+  n.addEventListener("keydown",e=>{if(e.key==="Enter")c.focus();});
+  c.addEventListener("keydown",e=>{if(e.key==="Enter"&&!b.disabled)b.click();});
+  b.addEventListener("click",startQuiz);
+  $("#btnReplay").addEventListener("click",()=>{
+    state=freshState();
+    $("#screenResults").hidden=true;
+    $("#screenQuiz").hidden=true;
+    $("#screenIdentity").hidden=false;
+    $("#inName").value=""; $("#inClass").value=""; upd();
+    $("#sig").hidden=true;
+    $("#scoreVal").textContent="0";
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  $("#btnPrint").addEventListener("click",()=>window.print());
+})();
+</script>
+</body>
+</html>
